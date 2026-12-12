@@ -43,8 +43,6 @@ const destroyData=async () =>{
         await Order.deleteMany();
         console.log('Data Destroyed!');
 
-       
-
     }
     catch(error){
         console.error(`Error: ${error.message}`);
