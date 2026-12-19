@@ -19,6 +19,7 @@ export const productsApiSlice = apiSlice.injectEndpoints({
             keepUnusedDataFor:5
         }),
         crateProduct:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(newProduct) => ({
                 url: PRODUCTS_URL,
                 method: 'POST',
@@ -29,6 +30,7 @@ export const productsApiSlice = apiSlice.injectEndpoints({
         }),
 
         updateProduct:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(data)=>({
                 url:`${PRODUCTS_URL}/${data.productId}`,
                 method:'PUT',
@@ -44,12 +46,14 @@ export const productsApiSlice = apiSlice.injectEndpoints({
             })
         }),
         deleteProduct:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(id)=>({
                 url:`${PRODUCTS_URL}/${id}`,
                 method:'DELETE'
             }),
         }),
         createReview:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(data)=>({
                 url:`${PRODUCTS_URL}/${data.productId}/reviews`,
                 method:'POST',

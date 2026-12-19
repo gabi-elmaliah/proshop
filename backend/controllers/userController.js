@@ -1,8 +1,10 @@
 import asyncHandler from '../middleware/asyncHandler.js';
 import User from '../model/userModel.js';
-import generateToken from '../utils/generateToekn.js';
+import { AuthError } from '../middleware/errorMiddleware.js';
+import RefreshToken from '../model/refreshTokenModel.js';
+import { clearAuthCookies, createSession, findActiveSession, hashToken, setAccessCookie } from '../utils/generateToekn.js';
 //@desc Auth user & get token
-//@route POST /api/users/login
+//@route POST /api/users/auth
 //@access Public
 const authUser=asyncHandler(async(req,res)=>{
 
@@ -12,7 +14,7 @@ const authUser=asyncHandler(async(req,res)=>{
 
     if(user && (await user.matchPassword(password))){
           
-        generateToken(res,user._id);
+        await createSession(res, user._id);
         
         res.status(200).json({
             _id:user._id,
@@ -22,8 +24,7 @@ const authUser=asyncHandler(async(req,res)=>{
         })
     }
     else{
-        res.status(401);
-        throw new Error('Invalid email or password');
+        throw new AuthError('INVALID_CREDENTIALS', 'Invalid email or password');
     }
     
 
@@ -48,7 +49,7 @@ const registerUser=asyncHandler(async(req,res)=>{
         password
     })
     if(user){
-        generateToken(res,user._id);
+        await createSession(res, user._id);
 
         res.status(201).json({
             _id:user._id,
@@ -64,16 +65,25 @@ const registerUser=asyncHandler(async(req,res)=>{
 
 });
 
-//@desc Logout user / clear cookie
-//@route POST /api/users/logout
-//@access Privat4e
-const logoutUser=asyncHandler(async(req,res)=>{
-    res.cookie('jwt','',{
-        httpOnly:true,
-        expires:new Date(0),
-    })
-    res.status(200).json({message:'Logged out successfully'});
-    
+// POST /api/users/refresh uses only the refresh cookie.
+export const refreshAccessToken = asyncHandler(async (req, res) => {
+    const session = await findActiveSession(req.cookies.refreshToken);
+    if (!session || !(await User.exists({ _id: session.userId }))) {
+        throw new AuthError('REFRESH_TOKEN_INVALID', 'Invalid or expired refresh token');
+    }
+
+    setAccessCookie(res, session);
+    res.status(204).end();
+});
+
+// Logout also works when the access cookie has already expired.
+const logoutUser = asyncHandler(async (req, res) => {
+    const raw = req.cookies.refreshToken;
+    if (typeof raw === 'string' && raw) {
+        await RefreshToken.deleteOne({ tokenHash: hashToken(raw) });
+    }
+    clearAuthCookies(res);
+    res.status(200).json({ message: 'Logged out successfully' });
 });
 
 //@desc Get user profile
@@ -105,7 +115,14 @@ const updateUserProfile=asyncHandler(async(req,res)=>{
         user.name=req.body.name || user.name;
         user.email=req.body.email || user.email;
         if(req.body.password){
-            user.password=req.body.password;
+            const session = await findActiveSession(req.cookies.refreshToken);
+            if (!session || !session._id.equals(req.sessionId) || !session.userId.equals(user._id)) {
+                throw new AuthError('REFRESH_TOKEN_INVALID', 'Invalid or expired refresh token');
+            }
+
+            // Keep the session that authorized this password change.
+            await RefreshToken.deleteMany({ userId: user._id, _id: { $ne: session._id } });
+            user.password = req.body.password;
         }
 
         const updatedUser=await user.save();
@@ -156,6 +173,7 @@ const deleteUser=asyncHandler(async(req,res)=>{
             res.status(400);
             throw new Error('Can not delete admin user');
         }
+        await RefreshToken.deleteMany({ userId: user._id });
         await User.deleteOne({_id:user._id});
         res.status(200).json({message:'User removed'});
     }else{

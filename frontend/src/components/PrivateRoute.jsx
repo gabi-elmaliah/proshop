@@ -1,11 +1,9 @@
-import {Outlet, Navigate} from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-const PrivateRoute = () => {
-    const {userInfo}=useSelector((state)=>state.auth)
+import { loginFor } from '../utils/returnPath';
 
-  return (
-    userInfo ? <Outlet/> : <Navigate to='/login' replace/>
-  )
+export default function PrivateRoute() {
+    const user = useSelector(state => state.auth.userInfo);
+    const location = useLocation();
+    return user ? <Outlet /> : <Navigate to={loginFor(location)} replace />;
 }
-
-export default PrivateRoute

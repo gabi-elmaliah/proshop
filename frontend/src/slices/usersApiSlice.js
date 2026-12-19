@@ -25,7 +25,12 @@ export const usersApiSlice = apiSlice.injectEndpoints({
             })
 
             }),
+        getProfile: builder.query({
+            extraOptions: { requiresAuth: true },
+            query: () => ({ url: `${USERS_URL}/profile`, method: 'GET' }),
+        }),
         profile: builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(data)=>({
                 url:`${USERS_URL}/profile`,
                 method:'PUT',
@@ -33,6 +38,7 @@ export const usersApiSlice = apiSlice.injectEndpoints({
             })
         }),
         getUsers:builder.query({
+            extraOptions: { requiresAuth: true },
             query:()=>({
                 url: `${USERS_URL}`,
             }),
@@ -40,12 +46,14 @@ export const usersApiSlice = apiSlice.injectEndpoints({
             keepUnusedDataFor:5
         }),
         deleteUser:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(id)=>({
                 url: `${USERS_URL}/${id}`,
                 method:'DELETE'
             })
         }),
         getUserDetails:builder.query({
+            extraOptions: { requiresAuth: true },
             query:(id)=>({
                 url:`${USERS_URL}/${id}`
             }),
@@ -53,6 +61,7 @@ export const usersApiSlice = apiSlice.injectEndpoints({
         }),
 
         updateUser: builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(data)=>({
                 url: `${USERS_URL}/${data.userId}`,
                 method:'PUT' ,
@@ -64,5 +73,5 @@ export const usersApiSlice = apiSlice.injectEndpoints({
     }),
 });
 
-export const {useLoginMutation,useLogoutMutation,useRegisterMutation,useProfileMutation,useGetUsersQuery,useDeleteUserMutation,useGetUserDetailsQuery,useUpdateUserMutation} = usersApiSlice;
+export const {useGetProfileQuery,useLoginMutation,useLogoutMutation,useRegisterMutation,useProfileMutation,useGetUsersQuery,useDeleteUserMutation,useGetUserDetailsQuery,useUpdateUserMutation} = usersApiSlice;
 

@@ -1,13 +1,22 @@
 import {createSlice} from '@reduxjs/toolkit'
 import { updateCart } from '../utils/cartUtils';
 
-const initialState=localStorage.getItem("cart") ? 
-JSON.parse(localStorage.getItem("cart")) : {cartItems:[], shippingAddress:{}, paymentMethod:'Paypal'};
+import { sessionEnded } from './authSlice';
 
+function clearCheckout(state) {
+    state.shippingAddress = {};
+    state.paymentMethod = '';
+    return updateCart(state);
+}
 
 const cartSlice=createSlice({
     name:'cart',
-    initialState,
+    initialState: () => JSON.parse(localStorage.getItem('cart')) || {
+        cartItems: [], shippingAddress: {}, paymentMethod: 'Paypal',
+    },
+    extraReducers: builder => {
+        builder.addCase(sessionEnded, clearCheckout);
+    },
     reducers:
     {
         addToCart:(state,action)=>{
@@ -42,15 +51,8 @@ const cartSlice=createSlice({
             state.cartItems=[];
             return updateCart(state);
         },
-        resetCart:(state,action)=>{
-           state=initialState 
-        }
-
-
-
-
+        resetCart: clearCheckout,
     }
-
 })
 
 export const {addToCart,removeFromCart,saveShippingAddress,savePaymentMethod,clearCartItems,resetCart}=cartSlice.actions;

@@ -48,7 +48,6 @@ const router = createBrowserRouter(
       <Route path="/login" element={<LoginScreen/>} />
       <Route path="/register" element={<RegisterScreen/>} />
       <Route path="/register" element={<RegisterScreen/>} />
-      <Route path="/shipping" element={<ShippingScreen/>} />
 
       <Route path='' element={<PrivateRoute/>}>
           <Route path="/shipping" element={<ShippingScreen/>} />

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProShop interview diagrams</title>
+<style>
+:root { color-scheme: light dark; --font-size-base:16px; --background:#f7f9fc; --foreground:#182231; --card:#ffffff; --card-foreground:#182231; --accent:#e0eafa; --accent-foreground:#162e52; --muted-foreground:#4c5b6b; --border:#b9c7d7; }
+@media (prefers-color-scheme:dark) { :root { --background:#101924; --foreground:#edf3fa; --card:#1b2938; --card-foreground:#edf3fa; --accent:#28425f; --accent-foreground:#f1f6ff; --muted-foreground:#b7c8da; --border:#52677e; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--background); color:var(--foreground); font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
+main { max-width:1100px; margin:0 auto; padding:24px; }
+h1 { margin:0; font-size:1.65rem; font-weight:500; }
+.nav { display:flex; flex-wrap:wrap; gap:8px; }
+.nav-link { border:1px solid var(--border); border-radius:999px; padding:10px 16px; background:var(--card); color:var(--card-foreground); font:inherit; cursor:pointer; }
+.nav-link.active { background:var(--accent); color:var(--accent-foreground); border-color:var(--accent); }
+.nav-link:focus-visible { outline:3px solid var(--accent-foreground); outline-offset:2px; }
+[hidden] { display:none !important; }
+@media print { :root { color-scheme:light; --background:#fff; --foreground:#182231; --card:#fff; --card-foreground:#182231; --accent:#e0eafa; --accent-foreground:#162e52; --muted-foreground:#4c5b6b; --border:#b9c7d7; } body { background:#fff; } main { max-width:none; padding:0; } .nav { display:none; } [role="tabpanel"][hidden] { display:block !important; } [role="tabpanel"] { break-after:page; } [role="tabpanel"]:last-child { break-after:auto; } }
+</style>
+</head>
+<body>
+<main><div id="proshop-flow-explorer">
+  <style>
+    #proshop-flow-explorer { display: grid; gap: calc(var(--font-size-base) * 1); }
+    #proshop-flow-explorer .heading { display: grid; gap: calc(var(--font-size-base) * .5); }
+    #proshop-flow-explorer .diagram { width: 100%; height: auto; display: block; }
+    #proshop-flow-explorer .node { fill: var(--card); stroke: var(--border); stroke-width: 1.5; }
+    #proshop-flow-explorer .node-emphasis { fill: var(--accent); stroke: var(--border); stroke-width: 1.5; }
+    #proshop-flow-explorer .node-text { fill: var(--card-foreground); font-weight: 500; text-anchor: middle; }
+    #proshop-flow-explorer .emphasis-text { fill: var(--accent-foreground); }
+    #proshop-flow-explorer .detail { fill: var(--muted-foreground); text-anchor: middle; }
+    #proshop-flow-explorer .phase { fill: var(--muted-foreground); font-weight: 500; text-anchor: middle; }
+    #proshop-flow-explorer .edge { fill: none; stroke: var(--muted-foreground); stroke-width: 2; }
+    #proshop-system-panel .edge { marker-end: url(#proshop-arrow-system); }
+    #proshop-checkout-panel .edge { marker-end: url(#proshop-arrow-checkout); }
+    #proshop-admin-panel .edge { marker-end: url(#proshop-arrow-admin); }
+    #proshop-flow-explorer .edge-label { fill: var(--muted-foreground); text-anchor: middle; }
+    #proshop-flow-explorer .mobile-diagram { display: none; }
+    #proshop-flow-explorer .mobile-diagram ol { padding-left: calc(var(--font-size-base) * 1.5); margin: 0; }
+    #proshop-flow-explorer .mobile-diagram li { padding: calc(var(--font-size-base) * .35) 0; }
+    #proshop-flow-explorer .mobile-diagram li + li { border-top: 1px solid var(--border); }
+    #proshop-flow-explorer .mobile-diagram strong { font-weight: 500; }
+    @media (max-width: 600px) {
+      #proshop-flow-explorer .diagram { display: none; }
+      #proshop-flow-explorer .mobile-diagram { display: block; }
+    }
+  </style>
+
+  <div class="heading">
+    <h1>ProShop system and flows</h1>
+  </div>
+
+  <div class="nav nav-pills" role="tablist" aria-label="Choose a ProShop diagram">
+    <button class="nav-link active" id="proshop-system-tab" role="tab" aria-controls="proshop-system-panel" aria-selected="true" type="button">System</button>
+    <button class="nav-link" id="proshop-checkout-tab" role="tab" aria-controls="proshop-checkout-panel" aria-selected="false" type="button">Customer checkout</button>
+    <button class="nav-link" id="proshop-admin-tab" role="tab" aria-controls="proshop-admin-panel" aria-selected="false" type="button">Admin</button>
+  </div>
+
+  <div id="proshop-system-panel" role="tabpanel" aria-labelledby="proshop-system-tab">
+    <svg class="diagram" viewBox="0 0 960 390" role="img" aria-labelledby="sys-title sys-desc">
+      <title id="sys-title">ProShop system architecture</title>
+      <desc id="sys-desc">Customers and admins use the React frontend. RTK Query calls Express routes. Express controllers use MongoDB, uploaded images, and PayPal verification. PayPal buttons also connect the browser to PayPal.</desc>
+      <defs><marker id="proshop-arrow-system" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="var(--muted-foreground)" /></marker></defs>
+      <rect class="node" x="14" y="158" width="140" height="72" rx="12" />
+      <text class="node-text" x="84" y="188">Customer</text><text class="node-text" x="84" y="211">or admin</text>
+      <rect class="node" x="220" y="78" width="215" height="230" rx="14" />
+      <text class="node-text" x="327" y="112">React frontend</text>
+      <text class="detail" x="327" y="156">Router and screens</text>
+      <text class="detail" x="327" y="187">Redux: cart and login</text>
+      <text class="detail" x="327" y="218">RTK Query: API calls</text>
+      <text class="detail" x="327" y="249">Browser localStorage</text>
+      <rect class="node" x="500" y="78" width="215" height="230" rx="14" />
+      <text class="node-text" x="607" y="112">Express backend</text>
+      <text class="detail" x="607" y="156">Product, user, order routes</text>
+      <text class="detail" x="607" y="187">JWT cookie and admin checks</text>
+      <text class="detail" x="607" y="218">Controllers and Mongoose</text>
+      <rect class="node" x="785" y="28" width="165" height="76" rx="12" />
+      <text class="node-text" x="867" y="58">MongoDB</text><text class="detail" x="867" y="82">Users · Products · Orders</text>
+      <rect class="node" x="785" y="156" width="165" height="76" rx="12" />
+      <text class="node-text" x="867" y="186">Image uploads</text><text class="detail" x="867" y="210">Local files</text>
+      <rect class="node" x="785" y="282" width="165" height="76" rx="12" />
+      <text class="node-text" x="867" y="312">PayPal</text><text class="detail" x="867" y="336">SDK + verification API</text>
+      <path class="edge" d="M154 194 H220" />
+      <path class="edge" d="M435 194 H500" />
+      <path class="edge" d="M715 143 H749 V66 H785" />
+      <path class="edge" d="M715 194 H785" />
+      <path class="edge" d="M715 249 H748 V320 H785" />
+      <path class="edge" d="M327 308 V374 H867 V358" />
+      <text class="edge-label" x="467" y="178">HTTP API</text>
+      <text class="edge-label" x="600" y="361">PayPal buttons</text>
+    </svg>
+    <div class="mobile-diagram">
+      <ol>
+        <li><strong>Customer or admin</strong> uses the React screens.</li>
+        <li><strong>Redux Toolkit</strong> holds the cart and login state; browser localStorage keeps both between visits.</li>
+        <li><strong>RTK Query</strong> sends requests to the Express API.</li>
+        <li><strong>Express</strong> routes requests through JWT and admin checks where required, then controllers.</li>
+        <li><strong>MongoDB</strong> stores users, products, and orders. Uploaded images are stored as local files.</li>
+        <li><strong>PayPal</strong> handles browser payment; the backend verifies the transaction with PayPal.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="proshop-checkout-panel" role="tabpanel" aria-labelledby="proshop-checkout-tab" hidden="hidden">
+    <svg class="diagram" viewBox="0 0 960 430" role="img" aria-labelledby="checkout-title checkout-desc">
+      <title id="checkout-title">Customer purchase flow</title>
+      <desc id="checkout-desc">The shopper browses products and adds one to the cart, logs in, enters shipping, selects PayPal, and places the order. The server recalculates prices and saves an unpaid order. Then PayPal payment is captured and verified before the order is marked paid.</desc>
+      <defs><marker id="proshop-arrow-checkout" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="var(--muted-foreground)" /></marker></defs>
+      <text class="phase" x="165" y="35">SHOP</text><text class="phase" x="480" y="35">CHECKOUT</text><text class="phase" x="795" y="35">ORDER AND PAYMENT</text>
+      <rect class="node" x="30" y="70" width="270" height="60" rx="12" /><text class="node-text" x="165" y="106">Browse or search products</text>
+      <rect class="node" x="30" y="167" width="270" height="60" rx="12" /><text class="node-text" x="165" y="203">Open product details</text>
+      <rect class="node-emphasis" x="30" y="264" width="270" height="60" rx="12" /><text class="node-text emphasis-text" x="165" y="300">Add to cart</text>
+      <path class="edge" d="M165 130 V167" /><path class="edge" d="M165 227 V264" />
+
+      <rect class="node" x="345" y="70" width="270" height="60" rx="12" /><text class="node-text" x="480" y="106">Log in or register</text>
+      <rect class="node" x="345" y="167" width="270" height="60" rx="12" /><text class="node-text" x="480" y="203">Enter shipping address</text>
+      <rect class="node" x="345" y="264" width="270" height="60" rx="12" /><text class="node-text" x="480" y="300">Choose PayPal and place order</text>
+      <path class="edge" d="M480 130 V167" /><path class="edge" d="M480 227 V264" />
+      <path class="edge" d="M300 294 H323 V100 H345" />
+
+      <rect class="node" x="660" y="55" width="270" height="56" rx="12" /><text class="node-text" x="795" y="89">Server recalculates prices</text>
+      <rect class="node" x="660" y="132" width="270" height="56" rx="12" /><text class="node-text" x="795" y="166">Save unpaid order</text>
+      <rect class="node" x="660" y="209" width="270" height="56" rx="12" /><text class="node-text" x="795" y="243">Customer pays with PayPal</text>
+      <rect class="node" x="660" y="286" width="270" height="56" rx="12" /><text class="node-text" x="795" y="320">Server verifies payment</text>
+      <rect class="node-emphasis" x="660" y="363" width="270" height="56" rx="12" /><text class="node-text emphasis-text" x="795" y="397">Mark order as paid</text>
+      <path class="edge" d="M615 294 H638 V83 H660" />
+      <path class="edge" d="M795 111 V132" /><path class="edge" d="M795 188 V209" /><path class="edge" d="M795 265 V286" /><path class="edge" d="M795 342 V363" />
+    </svg>
+    <div class="mobile-diagram">
+      <ol>
+        <li>Browse or search products, then open a product.</li>
+        <li>Add the chosen quantity to the cart.</li>
+        <li>Log in or register, enter shipping, and choose PayPal.</li>
+        <li>Place the order. The server loads current product prices, calculates totals, and saves an unpaid order.</li>
+        <li>Capture payment with PayPal. The server checks status, amount, and transaction ID.</li>
+        <li>The order is marked paid and appears in the customer's order history.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="proshop-admin-panel" role="tabpanel" aria-labelledby="proshop-admin-tab" hidden="hidden">
+    <svg class="diagram" viewBox="0 0 960 385" role="img" aria-labelledby="admin-title admin-desc">
+      <title id="admin-title">Admin management flows</title>
+      <desc id="admin-desc">After login and admin role checks, the admin can manage products and images, users, and orders. Paid orders can be marked delivered.</desc>
+      <defs><marker id="proshop-arrow-admin" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="var(--muted-foreground)" /></marker></defs>
+      <rect class="node" x="350" y="15" width="260" height="58" rx="12" /><text class="node-text" x="480" y="51">Admin logs in</text>
+      <rect class="node-emphasis" x="350" y="110" width="260" height="58" rx="12" /><text class="node-text emphasis-text" x="480" y="146">JWT and admin role check</text>
+      <path class="edge" d="M480 73 V110" />
+      <path class="edge" d="M480 168 V202 H155 V232" /><path class="edge" d="M480 168 V232" /><path class="edge" d="M480 202 H805 V232" />
+      <rect class="node" x="25" y="240" width="260" height="58" rx="12" /><text class="node-text" x="155" y="264">Products</text><text class="detail" x="155" y="285">Create, edit, delete</text>
+      <rect class="node" x="25" y="321" width="260" height="58" rx="12" /><text class="node-text" x="155" y="357">Upload product images</text>
+      <path class="edge" d="M155 298 V321" />
+      <rect class="node" x="350" y="240" width="260" height="58" rx="12" /><text class="node-text" x="480" y="264">Users</text><text class="detail" x="480" y="285">View, edit, delete</text>
+      <rect class="node" x="675" y="240" width="260" height="58" rx="12" /><text class="node-text" x="805" y="264">Orders</text><text class="detail" x="805" y="285">View orders and payment</text>
+      <rect class="node" x="675" y="321" width="260" height="58" rx="12" /><text class="node-text" x="805" y="357">Mark paid orders delivered</text>
+      <path class="edge" d="M805 298 V321" />
+    </svg>
+    <div class="mobile-diagram">
+      <ol>
+        <li>Log in as an admin; the API checks the JWT cookie and admin role.</li>
+        <li><strong>Products:</strong> create, edit, delete, and upload images.</li>
+        <li><strong>Users:</strong> view, edit, and delete accounts.</li>
+        <li><strong>Orders:</strong> view orders and mark paid orders as delivered.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+(function () {
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+  function activate(tab) {
+    tabs.forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.classList.toggle('active', selected);
+    });
+    panels.forEach((panel) => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      activate(next);
+      next.focus();
+    });
+  });
+}());
+</script>
+</body>
+</html>
