@@ -11,7 +11,8 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "data:import": "node backend/seeder.js",
     "data:destroy": "node backend/seeder.js -d",
-    "build":"npm install && npm install --prefix frontend && npm run build --prefix frontend"
+    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend",
+    "test": "node --test backend/tests/*.test.js"
   },
   "author": "Gabby Elmaliah",
   "license": "MIT",
@@ -26,6 +27,8 @@
   "devDependencies": {
     "concurrently": "^9.2.0",
     "dotenv": "^17.2.1",
-    "nodemon": "^3.1.10"
+    "mongodb-memory-server": "^12.1.0",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.3.2"
   }
 }

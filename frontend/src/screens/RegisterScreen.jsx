@@ -1,3 +1,4 @@
+import { authPath, safeReturnPath } from '../utils/returnPath';
 import { useState,useEffect,} from "react"
 import {Link,useLocation,useNavigate} from 'react-router-dom'
 import {useDispatch,useSelector} from 'react-redux'
@@ -23,11 +24,11 @@ function RegisterScreen() {
 
     const {search}=useLocation()
     const sp = new URLSearchParams(search)
-    const redirect=sp.get('redirect') || '/'
+    const redirect=safeReturnPath(sp.get('redirect'))
 
     useEffect(()=>{
         if(userInfo){
-            navigate(redirect)
+            navigate(redirect, { replace: true })
         }
 
     }, [userInfo,redirect,navigate])
@@ -43,7 +44,6 @@ function RegisterScreen() {
             try{
             const res= await register({name,email,password}).unwrap()
             dispatch(setCredentials({...res}))
-            navigate(redirect)
         }
         catch(err){
             toast.error(err?.data?.message || err.error)
@@ -108,7 +108,7 @@ function RegisterScreen() {
 
         <Row className="py-3">
             <Col>
-                Already have an acccount? <Link to={redirect ? `/login?redirect=${redirect}` : '/login'}>Login</Link>
+                Already have an acccount? <Link to={authPath('/login', redirect)}>Login</Link>
             </Col>
 
         </Row>

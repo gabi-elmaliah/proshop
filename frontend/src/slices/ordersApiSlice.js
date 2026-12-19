@@ -5,6 +5,7 @@ import {ORDERS_URL,PAYPAL_URL} from "../constants";
 export const ordersApiSlice=apiSlice.injectEndpoints({
     endpoints: (builder)=>({
         createOrder: builder.mutation({
+            extraOptions: { requiresAuth: true },
             query: (order)=>({
                 url: ORDERS_URL,
                 method: 'POST',
@@ -12,6 +13,7 @@ export const ordersApiSlice=apiSlice.injectEndpoints({
             })
         }),
         getOrderDetails: builder.query({
+            extraOptions: { requiresAuth: true },
             query: (orderId)=>({
                 url: `${ORDERS_URL}/${orderId}`,
                 method: 'GET'
@@ -20,6 +22,7 @@ export const ordersApiSlice=apiSlice.injectEndpoints({
         }),
 
         payOrder:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:({orderId,details})=>({
                 url:`${ORDERS_URL}/${orderId}/pay`,
                 method:'PUT',
@@ -36,6 +39,7 @@ export const ordersApiSlice=apiSlice.injectEndpoints({
         }),
 
         getMyOrders: builder.query({
+            extraOptions: { requiresAuth: true },
             query: ()=>({
                 url: `${ORDERS_URL}/mine`,
                 method: 'GET'
@@ -44,6 +48,7 @@ export const ordersApiSlice=apiSlice.injectEndpoints({
         }),
 
         getOrders: builder.query({
+            extraOptions: { requiresAuth: true },
             query: ()=>({
                 url: ORDERS_URL,
             }),
@@ -51,6 +56,7 @@ export const ordersApiSlice=apiSlice.injectEndpoints({
             
         }),
         deliverOrder:builder.mutation({
+            extraOptions: { requiresAuth: true },
             query:(orderId)=>({
                 url:`${ORDERS_URL}/${orderId}/deliver`,
                 method:'PUT',

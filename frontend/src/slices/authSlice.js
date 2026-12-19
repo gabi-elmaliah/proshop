@@ -1,27 +1,30 @@
-import {createSlice} from '@reduxjs/toolkit'
-
-
-const initialState = {
-    userInfo: localStorage.getItem('userInfo') ? JSON.parse(localStorage.getItem('userInfo')) : null
-}
+import { createSlice } from '@reduxjs/toolkit';
 
 const authSlice = createSlice({
-    name:'auth',
-    initialState,
-    reducers:{
-        setCredentials:(state, action) => {
-            state.userInfo = action.payload
-            localStorage.setItem('userInfo', JSON.stringify(action.payload))
+    name: 'auth',
+    initialState: () => ({
+        userInfo: JSON.parse(localStorage.getItem('userInfo')),
+        generation: 0,
+        endReason: null,
+    }),
+    reducers: {
+        setCredentials(state, { payload }) {
+            if (state.userInfo?._id !== payload._id) state.generation++;
+            state.userInfo = payload;
+            state.endReason = null;
+            localStorage.setItem('userInfo', JSON.stringify(payload));
         },
+        endReasonConsumed(state) {
+            state.endReason = null;
+        },
+        sessionEnded(state, { payload }) {
+            state.userInfo = null;
+            state.generation++;
+            state.endReason = payload;
+            localStorage.removeItem('userInfo');
+        },
+    },
+});
 
-        logout:(state,action)=>{
-            state.userInfo=null
-            localStorage.clear()
-        }
-
-
-    }
-})
-
-export default authSlice.reducer
-export const {setCredentials,logout} = authSlice.actions
+export default authSlice.reducer;
+export const { setCredentials, sessionEnded, endReasonConsumed } = authSlice.actions;

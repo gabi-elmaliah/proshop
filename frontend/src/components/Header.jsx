@@ -1,38 +1,32 @@
 import {Badge,Navbar, Nav,Container, NavDropdown} from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useSelector, useDispatch } from 'react-redux';
 import { FaShoppingCart, FaUser } from 'react-icons/fa';
 import logo from '../assets/logo.png'; 
 import {LinkContainer} from 'react-router-bootstrap';
 import { useLogoutMutation } from '../slices/usersApiSlice';
-import {logout} from '../slices/authSlice';
+import {sessionEnded} from '../slices/authSlice';
 import SearchBox from './SearchBox'
-import {resetCart} from '../slices/cartSlice'
+
 
 
 const Header= () => {
     const {cartItems} = useSelector((state) => state.cart);
     const  {userInfo} = useSelector((state) => state.auth);
-    const [logOutApiCall]=useLogoutMutation();
+    const [logOutApiCall, { isLoading }]=useLogoutMutation();
 
     const dispatch=useDispatch();
-    const navigate=useNavigate();
-    
 
-    const logoutHandler=async ()=>{
-        try{
+    const logoutHandler = async () => {
+        if (isLoading) return;
+        try {
             await logOutApiCall().unwrap();
-            dispatch(logout());
-            dispatch(resetCart())
-            navigate('/login');
+            dispatch(sessionEnded('manual'));
+        } catch {
+            toast.error('Could not log out. Please try again.', { position: 'bottom-center' });
         }
-        catch(err){
-            console.log(err);
+    };
 
-        }
-    }
-
-   
     return (
         <div>
             <Navbar bg="dark" variant="dark" expand="lg" collapseOnSelect>
@@ -66,7 +60,7 @@ const Header= () => {
                                     <LinkContainer to='/profile'>
                                         <NavDropdown.Item>Profile</NavDropdown.Item>
                                     </LinkContainer>
-                                    <NavDropdown.Item onClick={logoutHandler}>Logout</NavDropdown.Item>
+                                    <NavDropdown.Item disabled={isLoading} onClick={logoutHandler}>Logout</NavDropdown.Item>
                                 </NavDropdown>
 
                             ) :(

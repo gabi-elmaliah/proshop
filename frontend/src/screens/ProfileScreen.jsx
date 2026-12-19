@@ -1,7 +1,7 @@
 import {useState,useEffect} from 'react'
 import { Table,Form,Button,Row,Col } from 'react-bootstrap'
 import { LinkContainer } from 'react-router-bootstrap'
-import { useDispatch,useSelector } from 'react-redux'
+import { useDispatch,useSelector,useStore } from 'react-redux'
 import { toast } from 'react-toastify'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
@@ -19,7 +19,8 @@ function ProfileScreen() {
 
     const dispatch=useDispatch();
 
-    const {userInfo}=useSelector((state)=>state.auth);
+    const store = useStore();
+    const {userInfo, generation}=useSelector((state)=>state.auth);
 
     const [updateProfile,{isLoading:loadingUpdateProfile}]=useProfileMutation();
 
@@ -30,7 +31,9 @@ function ProfileScreen() {
             setName(userInfo.name);
             setEmail(userInfo.email);
         }
-    },[userInfo,userInfo.name,userInfo.email]);
+    },[userInfo]);
+
+    if (!userInfo) return null;
 
     const submitHandler=async (e)=>{
         e.preventDefault();
@@ -39,9 +42,11 @@ function ProfileScreen() {
         }else{
             try{
                 const res=await updateProfile({ _id:userInfo._id,name,email,password}).unwrap();
+                if (store.getState().auth.generation !== generation) return;
                 dispatch(setCredentials({...res}));
                 toast.success('Profile updated successfully');
             }catch(err){
+                if (store.getState().auth.generation !== generation) return;
                 toast.error(err?.data?.message || err.error);
             }
         }
